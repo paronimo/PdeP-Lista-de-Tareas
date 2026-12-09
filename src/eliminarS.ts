@@ -14,6 +14,8 @@ export function eliminar(service: TareaService): void {
     return;
   }
 
+ /// INTERFAZ
+
   console.log("\n--- ELIMINAR TAREA ---");
   tareas.forEach((tarea, index) => {
     console.log(`${index + 1}. [${tarea.id}] ${tarea.titulo}`);

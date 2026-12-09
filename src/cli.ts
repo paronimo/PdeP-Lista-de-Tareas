@@ -36,7 +36,7 @@ export const capturarTareaPorConsola = (): Tarea => {
     const dia = parseInt(prompt("Día: "));
     const mes = parseInt(prompt("Mes: "));
     const anio = parseInt(prompt("Año: "));
-    if (dia > 0 && dia <= 31 && mes > 0 && mes <= 12 && anio >= 2025) {
+    if (dia > 0 && dia <= 31 && mes > 0 && mes <= 12 && anio >= 2026) {
       tarea = { ...tarea, vencimiento: { dia, mes, anio } };
     }
   }

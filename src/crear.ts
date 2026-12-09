@@ -113,9 +113,11 @@ export function solicitarEstado(): TaskStatus {
   }
 }
 
-export function solicitarFechaVencimiento(): Date | null {
+export function solicitarFechaVencimiento(): Date {
   const deseo = parseInt(prompt("¿Quiere fecha de vencimiento? SI(1) / NO(2): "));
-  if (Number.isNaN(deseo) || (deseo !== 1 && deseo !== 2)) return null;
+  while (Number.isNaN(deseo) || (deseo !== 1 && deseo !== 2)){
+    console.log("Opción inválida. Intente de nuevo.");
+  } 
 
   if (deseo === 1) {
     let dia: number, mes: number, anio: number;
@@ -142,7 +144,7 @@ export function solicitarFechaVencimiento(): Date | null {
     } while (true);
   }
 
-  return null;
+  return new Date();
 }
 
 // Alias para compatibilidad con código anterior

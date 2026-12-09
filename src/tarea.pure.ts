@@ -1,5 +1,5 @@
 import { Tarea, FechaVencimiento, EstadoTarea } from "./types";
-
+/* Crea un objeto Tarea con valores por defecto (Pura) */
 export const crearTareaVacia = (id: string): Tarea => ({
   id,
   titulo: "",
@@ -8,7 +8,14 @@ export const crearTareaVacia = (id: string): Tarea => ({
   estado: "Pendiente",
 });
 
-export const setTitulo = (t: Tarea, titulo: string): Tarea => ({ ...t, titulo });
+/* Retorna una nueva tarea con el título asignado (Pura) */
+
+export const setTitulo= (t: Tarea, titulo: string): Tarea => ({
+  ...t,
+  titulo,
+});
+
+/* Mapea el número ingresado a un estado válido (Pura) */
 
 export const mapearEstado = (opt: number): EstadoTarea => {
   switch (opt) {
@@ -21,7 +28,16 @@ export const mapearEstado = (opt: number): EstadoTarea => {
   }
 };
 
+/* Retorna la representación visual formateada de la dificultad (Pura) */
+
 export const obtenerTextoDificultad = (d: number): string => {
-  const nombres = ["", "Facilísimo", "Fácil", "Medio", "Complicado", "Difícilísimo"];
+  const nombres = [
+    "",
+    "Facilísimo",
+    "Fácil",
+    "Medio",
+    "Complicado",
+    "Difícilísimo",
+  ];
   return nombres[Math.min(Math.max(d, 1), 5)];
 };

@@ -21,7 +21,7 @@ export function eliminar(service: TareaService): void {
     console.log(`${index + 1}. [${tarea.id}] ${tarea.titulo}`);
   });
 
-  const seleccion = parseInt(prompt("\nSeleccione el número de tarea a eliminar (0 para cancelar): "));
+  const seleccion = Number(prompt("\nSeleccione el número de tarea a eliminar (0 para cancelar): "));
 
   if (seleccion > 0 && seleccion <= tareas.length) {
     const indice = seleccion - 1;

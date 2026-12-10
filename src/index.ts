@@ -6,7 +6,7 @@ import { buscarfiltro } from "./filtros";
 import { buscarTarea } from "./buscar";
 import { editarTarea } from "./editar";
 import { eliminar } from "./eliminarS";
-
+import { mostrarEstadisticas } from "./estadisticas";
 const prompt = promptSync({ sigint: true });
 
 function main(): void {
@@ -16,8 +16,8 @@ function main(): void {
 
   do {
     console.log("\n--- MENÚ PRINCIPAL ---");
-    console.log("0. Salir\n1. Crear tarea\n2. Filtrar tareas\n3. Buscar tarea\n4. Editar tarea\n5. Eliminar la tarea");
-    opc = parseInt(prompt("Seleccione una opción: "));
+    console.log("0. Salir\n1. Crear tarea\n2. Filtrar tareas\n3. Buscar tarea\n4. Editar tarea\n5. Eliminar la tarea\n6. Estadisticas");
+    opc = Number(prompt("Seleccione una opción: "));
 
     switch (opc) {
       case 0:
@@ -37,6 +37,9 @@ function main(): void {
         break;
       case 5:
         eliminar(service);
+        break;
+      case 6:
+        mostrarEstadisticas(service);
         break;
       default:
         console.log("Opción inválida.");

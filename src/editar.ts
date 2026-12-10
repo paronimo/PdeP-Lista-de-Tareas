@@ -25,7 +25,7 @@ export function editarTarea(service: TareaService): void {
     console.log(`${index + 1}. ${tarea.titulo}`);
   });
 
-  const seleccion = parseInt(prompt("Seleccione el número (0 para volver): ")) - 1;
+  const seleccion = Number(prompt("Seleccione el número (0 para volver): ")) - 1;
 
   if (seleccion >= 0 && seleccion < tareas.length) {
     const tarea = tareas[seleccion];

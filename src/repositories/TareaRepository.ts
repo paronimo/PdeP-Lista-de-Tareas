@@ -1,6 +1,6 @@
-import fs from "fs";
 import path from "path";
 import { Tarea } from "../models/Tarea";
+import { cargarTareasJSON, guardarTareasJSON } from "../storage/persistencia";
 
 export interface TareaRepository {
   load(): Tarea[];
@@ -16,25 +16,13 @@ export class JsonTareaRepository implements TareaRepository {
 
   load(): Tarea[] {
     try {
-      if (!fs.existsSync(this.filePath)) {
-        return [];
-      }
-
-      const raw = fs.readFileSync(this.filePath, "utf-8").trim();
-      if (raw.length === 0) {
-        return [];
-      }
-//explicacion: Esta función load() intenta cargar las tareas desde un archivo JSON en el disco. Primero, 
-// verifica si el archivo existe; si no, devuelve un array vacío. Luego, lee el contenido del archivo y lo convierte en 
-// una cadena de texto. Si la cadena está vacía, también devuelve un array vacío. A continuación, intenta analizar la 
-// cadena JSON en un objeto JavaScript. Si el objeto resultante no es un array, devuelve un array vacío. Finalmente, 
-// mapea cada elemento del array a una instancia de la clase Tarea utilizando el método estático fromObject() y devuelve 
-// el array de tareas.
-      const parsed = JSON.parse(raw);
+      // Lee el JSON (o null si el archivo no existe / está vacío) usando la capa de persistencia.
+      const parsed = cargarTareasJSON(this.filePath);
       if (!Array.isArray(parsed)) {
         return [];
       }
 
+      // Cada objeto plano se hidrata como instancia de la clase Tarea.
       return parsed.map((item: any) => Tarea.fromObject(item));
     } catch (error) {
       console.error("Error loading tasks from disk:", error);
@@ -44,8 +32,7 @@ export class JsonTareaRepository implements TareaRepository {
 
   save(tasks: Tarea[]): void {
     try {
-      const data = JSON.stringify(tasks.map((task) => task.toJSON()), null, 2);
-      fs.writeFileSync(this.filePath, data, "utf-8");
+      guardarTareasJSON(this.filePath, tasks.map((task) => task.toJSON()));
     } catch (error) {
       console.error("Error saving tasks to disk:", error);
     }

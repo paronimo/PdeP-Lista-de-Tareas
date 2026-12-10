@@ -1,0 +1,6 @@
+import sqlite3 from 'sqlite3';
+
+// Abre (o crea si no existe) el archivo de base de datos
+const db = new sqlite3.Database('mi_proyecto.db');
+
+export default db;

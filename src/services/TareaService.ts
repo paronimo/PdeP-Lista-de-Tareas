@@ -21,11 +21,7 @@ export class TareaService {
   getAll(): Tarea[] {
     return this.tasks;
   }
-
-  getTaskCount(): number {
-    return this.tasks.length;
-  }
-
+ //validacion
   canAddTask(): boolean {
     return this.tasks.length < this.maxTasks;
   }
@@ -38,7 +34,24 @@ export class TareaService {
     this.tasks.push(task);
     this.save();
   }
-
+  getTaskCount(): number {
+    return this.tasks.length;
+  }
+  totaldetareas(): number {
+    return this.tasks.length;
+  }
+  totslpendientes(): number {
+    return this.tasks.filter((task) => task.estado === "Pendiente").length;
+  }
+  totalencurso(): number {
+    return this.tasks.filter((task) => task.estado === "En curso").length;
+  }
+  totalterminadas(): number {
+    return this.tasks.filter((task) => task.estado === "Terminada").length;
+  }
+  cantidadPorDificultad(dificultad: number): number {
+    return this.tasks.filter((task) => task.dificultad === dificultad).length;
+  }
   updateTask(updatedTask: Tarea): boolean {
     const index = this.tasks.findIndex((task) => task.id === updatedTask.id);
     if (index === -1) {

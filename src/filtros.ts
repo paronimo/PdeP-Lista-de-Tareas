@@ -12,7 +12,7 @@ export function buscarfiltro(service: TareaService): void {
 
   do {
     console.log("0. volver\n1. Por Estado\n2. Por Dificultad");
-    opc = parseInt(prompt("Seleccione una opción: "));
+    opc = Number(prompt("Seleccione una opción: "));
 
     switch (opc) {
       case 0:
@@ -54,7 +54,7 @@ function FilEstado(service: TareaService): void {
 
 function FilDificultad(service: TareaService): void {
   console.clear();
-  const dificultad = parseInt(prompt("Ingrese la dificultad a filtrar: "));
+  const dificultad = Number(prompt("Ingrese la dificultad a filtrar: "));
   if (Number.isNaN(dificultad) || dificultad < 1 || dificultad > 5) {
     console.log("Dificultad inválida.");
     return;

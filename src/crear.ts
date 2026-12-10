@@ -4,7 +4,6 @@ import { Tarea, TaskStatus } from "./models/Tarea";
 import { TareaService } from "./services/TareaService";
 
 const prompt = promptSync({ sigint: true });
-const MAX_TAREAS = 100;
 
 // Crea una nueva tarea interactiva usando el servicio proporcionado
 export function crearTarea(service: TareaService): void {
@@ -35,7 +34,7 @@ export function crearTarea(service: TareaService): void {
   console.clear();
   mostrarResumen(tarea);
 
-  const confirm = parseInt(prompt("¿Confirmar tarea? SI(1) / NO(2): "));
+  const confirm = Number(prompt("¿Confirmar tarea? SI(1) / NO(2): "));
   if (confirm === 1) {
     service.addTask(tarea);
     console.log("\n¡Tarea guardada exitosamente!\n");
@@ -89,7 +88,7 @@ export function solicitarDificultad(): number {
     console.log(
       "\n1 = § = Facilisimo\n2 = §§ = Fácil\n3 = §§§ = Medio\n4 = §§§§ = Complicado\n5 = §§§§§ = Difícilísimo"
     );
-    val = parseInt(prompt("Seleccione su dificultad (1-5): "));
+    val = Number(prompt("Seleccione su dificultad (1-5): "));
     if (Number.isNaN(val) || val < 1 || val > 5) console.log("Dificultad inválida. Intente de nuevo.");
   } while (Number.isNaN(val) || val < 1 || val > 5);
   return val;
@@ -99,7 +98,7 @@ export function solicitarEstado(): TaskStatus {
   let opcion: number;
   do {
     console.log("\n1 = Pendiente\n2 = En curso\n3 = Terminada");
-    opcion = parseInt(prompt("Seleccione el estado: "));
+    opcion = Number(prompt("Seleccione el estado: "));
     if (Number.isNaN(opcion) || opcion < 1 || opcion > 3) console.log("Estado inválido. Intente de nuevo.");
   } while (Number.isNaN(opcion) || opcion < 1 || opcion > 3);
 
@@ -114,7 +113,7 @@ export function solicitarEstado(): TaskStatus {
 }
 
 export function solicitarFechaVencimiento(): Date {
-  const deseo = parseInt(prompt("¿Quiere fecha de vencimiento? SI(1) / NO(2): "));
+  const deseo = Number(prompt("¿Quiere fecha de vencimiento? SI(1) / NO(2): "));
   while (Number.isNaN(deseo) || (deseo !== 1 && deseo !== 2)){
     console.log("Opción inválida. Intente de nuevo.");
   } 
@@ -122,9 +121,9 @@ export function solicitarFechaVencimiento(): Date {
   if (deseo === 1) {
     let dia: number, mes: number, anio: number;
     do {
-      dia = parseInt(prompt("Ingrese día: "));
-      mes = parseInt(prompt("Ingrese mes: "));
-      anio = parseInt(prompt("Ingrese año: "));
+      dia = Number(prompt("Ingrese día: "));
+      mes = Number(prompt("Ingrese mes: "));
+      anio = Number(prompt("Ingrese año: "));
       if (
         Number.isNaN(dia) ||
         Number.isNaN(mes) ||

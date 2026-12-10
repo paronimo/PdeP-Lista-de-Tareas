@@ -1,9 +1,9 @@
 import fs from "fs";
-import { Tarea } from "../models/Tarea";
 
-export const guardarTareasJSON = (ruta: string, tareas: readonly Tarea[]): boolean => {
+/* Escribe cualquier valor serializable en un archivo JSON. No conoce el dominio. */
+export const guardarTareasJSON = (ruta: string, datos: unknown): boolean => {
   try {
-    fs.writeFileSync(ruta, JSON.stringify(tareas, null, 2), "utf-8");
+    fs.writeFileSync(ruta, JSON.stringify(datos, null, 2), "utf-8");
     return true;
   } catch (error) {
     console.error("Error al guardar tareas:", error);
@@ -19,13 +19,14 @@ export const guardarTareasJSON = (ruta: string, tareas: readonly Tarea[]): boole
     }
 }*/
 
-export const cargarTareasJSON = (ruta: string): Tarea[] => {
+/* Devuelve el JSON parseado, o null si no existe / está vacío / es inválido. */
+export const cargarTareasJSON = (ruta: string): unknown => {
   try {
-    if (!fs.existsSync(ruta)) return [];
+    if (!fs.existsSync(ruta)) return null;
     const raw = fs.readFileSync(ruta, "utf-8").trim();
-    return raw ? JSON.parse(raw) : [];
+    return raw ? JSON.parse(raw) : null;
   } catch (error) {
     console.error("Error al cargar tareas:", error);
-    return [];
+    return null;
   }
 };

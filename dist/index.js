@@ -23,6 +23,18 @@ const editar_1 = require("./editar");
 const eliminarS_1 = require("./eliminarS");
 const estadisticas_1 = require("./estadisticas");
 const prompt = (0, prompt_sync_1.default)({ sigint: true });
+/*
+ * Punto de entrada de la aplicación.
+ *
+ * El almacenamiento es SQLite: SqliteTareaRepository lee y escribe la tabla
+ * "tareas" del archivo src/db/tareas.db (ver src/db/db.ts y
+ * src/storage/persistencia.ts).
+ *
+ * Antes acá se instanciaba JsonTareaRepository, que guardaba todo en
+ * src/tarea.json. Esa clase ya no existe; su código quedó documentado como
+ * comentario en src/repositories/TareaRepository.ts. Como ambos implementaban
+ * la misma interfaz TareaRepository, el resto del programa no cambió.
+ */
 function main() {
     return __awaiter(this, void 0, void 0, function* () {
         const repository = new TareaRepository_1.SqliteTareaRepository();

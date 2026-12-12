@@ -6,6 +6,35 @@ export interface TareaRepository {
   save(tasks: Tarea[]): Promise<void>;
 }
 
+/*
+ * ============================================================================
+ * REPOSITORIO ANTERIOR (JSON) - SE CONSERVA SOLO COMO REFERENCIA
+ * ============================================================================
+ * Antes de la migración existía esta implementación de la MISMA interfaz
+ * TareaRepository, pero guardando en src/tarea.json:
+ *
+ *   import { cargarTareas, guardarTareas } from "../storage/persistencia";
+ *
+ *   export class JsonTareaRepository implements TareaRepository {
+ *     load(): Tarea[] {
+ *       // Leía el JSON y "revivía" cada objeto plano como instancia de Tarea.
+ *       return cargarTareas().map((obj) => Tarea.fromObject(obj));
+ *     }
+ *
+ *     save(tasks: Tarea[]): void {
+ *       // Serializaba la lista completa y sobreescribía tarea.json.
+ *       guardarTareas(tasks.map((task) => task.toJSON()));
+ *     }
+ *   }
+ *
+ * Observación importante del diseño: como el repositorio es intercambiable
+ * (ambos implementan TareaRepository), la clase Tarea y TareaService NO se
+ * tocaron al pasar de JSON a SQLite. Solo cambió qué clase se instancia en
+ * src/index.ts. La única diferencia es que SQLite es asíncrono, por eso aquí
+ * load() y save() devuelven Promise.
+ * ============================================================================
+ */
+
 /* Misma interfaz que el repositorio JSON, pero persistiendo en el archivo SQLite (src/db/tareas.db). */
 export class SqliteTareaRepository implements TareaRepository {
   async load(): Promise<Tarea[]> {

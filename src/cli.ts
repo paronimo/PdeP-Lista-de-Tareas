@@ -3,6 +3,27 @@ import { v4 as uuidv4 } from "uuid";
 import { Tarea } from "./models/Tarea";
 import { crearTareaVacia, setTitulo, mapearEstado, obtenerTextoDificultad } from "./tarea.pure";
 
+/*
+ * ============================================================================
+ * NOTA HISTÓRICA - MÓDULO LEGADO
+ * ============================================================================
+ * Este archivo es la versión ANTERIOR de la captura de tareas por consola y
+ * hoy NO se importa desde ningún lado: el menú funciona con src/index.ts, que
+ * crea las tareas en src/crear.ts y las persiste con SqliteTareaRepository en
+ * src/db/tareas.db.
+ *
+ * Se conserva como referencia del flujo viejo, en el que la tarea se armaba
+ * en memoria y el repositorio JSON la volcaba luego a src/tarea.json. El
+ * pedido de día/mes/año es de entrada de datos (COMO se pregunta la fecha al
+ * usuario), no de persistencia: el valor se guarda como Date y recién al
+ * insertar en SQLite se convierte a texto ISO con toJSON().
+ *
+ * Si querés que la app use este módulo, tendrías que importar
+ * capturarTareaPorConsola/imprimirResumenTarea desde src/index.ts y llamar a
+ * service.addTask(...). Mientras nadie lo importe, no afecta el funcionamiento.
+ * ============================================================================
+ */
+
 const prompt = promptSync({ sigint: true });
 
 export const capturarTareaPorConsola = (): Tarea => {

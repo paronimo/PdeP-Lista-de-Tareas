@@ -10,6 +10,18 @@ import { eliminar } from "./eliminarS";
 import { mostrarEstadisticas } from "./estadisticas";
 const prompt = promptSync({ sigint: true });
 
+/*
+ * Punto de entrada de la aplicación.
+ *
+ * El almacenamiento es SQLite: SqliteTareaRepository lee y escribe la tabla
+ * "tareas" del archivo src/db/tareas.db (ver src/db/db.ts y
+ * src/storage/persistencia.ts).
+ *
+ * Antes acá se instanciaba JsonTareaRepository, que guardaba todo en
+ * src/tarea.json. Esa clase ya no existe; su código quedó documentado como
+ * comentario en src/repositories/TareaRepository.ts. Como ambos implementaban
+ * la misma interfaz TareaRepository, el resto del programa no cambió.
+ */
 async function main(): Promise<void> {
   const repository = new SqliteTareaRepository();
   const service = new TareaService(repository);

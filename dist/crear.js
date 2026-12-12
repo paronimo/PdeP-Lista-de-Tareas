@@ -1,4 +1,13 @@
 "use strict";
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -15,39 +24,40 @@ const prompt_sync_1 = __importDefault(require("prompt-sync"));
 const uuid_1 = require("uuid");
 const Tarea_1 = require("./models/Tarea");
 const prompt = (0, prompt_sync_1.default)({ sigint: true });
-const MAX_TAREAS = 100;
 // Crea una nueva tarea interactiva usando el servicio proporcionado
 function crearTarea(service) {
-    if (!service.canAddTask()) {
-        console.log("No se pueden agregar más tareas.");
-        return;
-    }
-    console.clear();
-    console.log("Creando una nueva tarea...\n");
-    const titulo = solicitarTitulo();
-    const descripcion = solicitarDescripcion();
-    const dificultad = solicitarDificultad();
-    const estado = solicitarEstado();
-    const dueDate = solicitarFechaVencimiento();
-    const tarea = new Tarea_1.Tarea({
-        id: (0, uuid_1.v4)().slice(0, 6),
-        titulo,
-        descripcion,
-        dificultad,
-        estado,
-        createdAt: new Date(),
-        dueDate,
+    return __awaiter(this, void 0, void 0, function* () {
+        if (!service.canAddTask()) {
+            console.log("No se pueden agregar más tareas.");
+            return;
+        }
+        console.clear();
+        console.log("Creando una nueva tarea...\n");
+        const titulo = solicitarTitulo();
+        const descripcion = solicitarDescripcion();
+        const dificultad = solicitarDificultad();
+        const estado = solicitarEstado();
+        const dueDate = solicitarFechaVencimiento();
+        const tarea = new Tarea_1.Tarea({
+            id: (0, uuid_1.v4)().slice(0, 6),
+            titulo,
+            descripcion,
+            dificultad,
+            estado,
+            createdAt: new Date(),
+            dueDate,
+        });
+        console.clear();
+        mostrarResumen(tarea);
+        const confirm = Number(prompt("¿Confirmar tarea? SI(1) / NO(2): "));
+        if (confirm === 1) {
+            yield service.addTask(tarea);
+            console.log("\n¡Tarea guardada exitosamente!\n");
+        }
+        else {
+            console.log("\nTarea cancelada.");
+        }
     });
-    console.clear();
-    mostrarResumen(tarea);
-    const confirm = parseInt(prompt("¿Confirmar tarea? SI(1) / NO(2): "));
-    if (confirm === 1) {
-        service.addTask(tarea);
-        console.log("\n¡Tarea guardada exitosamente!\n");
-    }
-    else {
-        console.log("\nTarea cancelada.");
-    }
 }
 function mostrarResumen(t) {
     console.log("----------------------------------------");
@@ -86,7 +96,7 @@ function solicitarDificultad() {
     let val;
     do {
         console.log("\n1 = § = Facilisimo\n2 = §§ = Fácil\n3 = §§§ = Medio\n4 = §§§§ = Complicado\n5 = §§§§§ = Difícilísimo");
-        val = parseInt(prompt("Seleccione su dificultad (1-5): "));
+        val = Number(prompt("Seleccione su dificultad (1-5): "));
         if (Number.isNaN(val) || val < 1 || val > 5)
             console.log("Dificultad inválida. Intente de nuevo.");
     } while (Number.isNaN(val) || val < 1 || val > 5);
@@ -96,7 +106,7 @@ function solicitarEstado() {
     let opcion;
     do {
         console.log("\n1 = Pendiente\n2 = En curso\n3 = Terminada");
-        opcion = parseInt(prompt("Seleccione el estado: "));
+        opcion = Number(prompt("Seleccione el estado: "));
         if (Number.isNaN(opcion) || opcion < 1 || opcion > 3)
             console.log("Estado inválido. Intente de nuevo.");
     } while (Number.isNaN(opcion) || opcion < 1 || opcion > 3);
@@ -110,15 +120,16 @@ function solicitarEstado() {
     }
 }
 function solicitarFechaVencimiento() {
-    const deseo = parseInt(prompt("¿Quiere fecha de vencimiento? SI(1) / NO(2): "));
-    if (Number.isNaN(deseo) || (deseo !== 1 && deseo !== 2))
-        return null;
+    const deseo = Number(prompt("¿Quiere fecha de vencimiento? SI(1) / NO(2): "));
+    while (Number.isNaN(deseo) || (deseo !== 1 && deseo !== 2)) {
+        console.log("Opción inválida. Intente de nuevo.");
+    }
     if (deseo === 1) {
         let dia, mes, anio;
         do {
-            dia = parseInt(prompt("Ingrese día: "));
-            mes = parseInt(prompt("Ingrese mes: "));
-            anio = parseInt(prompt("Ingrese año: "));
+            dia = Number(prompt("Ingrese día: "));
+            mes = Number(prompt("Ingrese mes: "));
+            anio = Number(prompt("Ingrese año: "));
             if (Number.isNaN(dia) ||
                 Number.isNaN(mes) ||
                 Number.isNaN(anio) ||
@@ -135,7 +146,7 @@ function solicitarFechaVencimiento() {
             return fecha;
         } while (true);
     }
-    return null;
+    return new Date();
 }
 // Alias para compatibilidad con código anterior
 exports.solicitarDueDate = solicitarFechaVencimiento;

@@ -1,10 +1,10 @@
 {
   "name": "mi-proyecto",
   "version": "1.0.0",
-  "main": "dist/Tarea.js",
+  "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
-    "start": "npm run build && node dist/Tarea.js"
+    "start": "npm run build && node dist/index.js"
   },
   "dependencies": {
     "prompt-sync": "^4.2.0",
@@ -16,5 +16,8 @@
     "@types/prompt-sync": "^4.2.3",
     "@types/sqlite3": "^3.1.11",
     "typescript": "^5.0.0"
+  },
+  "allowScripts": {
+    "sqlite3@6.0.1": true
   }
 }

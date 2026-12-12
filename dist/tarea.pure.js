@@ -1,7 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.obtenerTextoDificultad = exports.mapearEstado = exports.setTitulo = exports.crearTareaVacia = void 0;
-const crearTareaVacia = (id) => ({
+const Tarea_1 = require("./models/Tarea");
+/* Crea una Tarea con valores por defecto (Pura) */
+const crearTareaVacia = (id) => new Tarea_1.Tarea({
     id,
     titulo: "",
     descripcion: "",
@@ -9,8 +11,10 @@ const crearTareaVacia = (id) => ({
     estado: "Pendiente",
 });
 exports.crearTareaVacia = crearTareaVacia;
-const setTitulo = (t, titulo) => (Object.assign(Object.assign({}, t), { titulo }));
+/* Retorna una nueva tarea con el título asignado (Pura) */
+const setTitulo = (t, titulo) => Tarea_1.Tarea.fromObject(Object.assign(Object.assign({}, t.toJSON()), { titulo }));
 exports.setTitulo = setTitulo;
+/* Mapea el número ingresado a un estado válido (Pura) */
 const mapearEstado = (opt) => {
     switch (opt) {
         case 1:
@@ -22,8 +26,16 @@ const mapearEstado = (opt) => {
     }
 };
 exports.mapearEstado = mapearEstado;
+/* Retorna la representación visual formateada de la dificultad (Pura) */
 const obtenerTextoDificultad = (d) => {
-    const nombres = ["", "Facilísimo", "Fácil", "Medio", "Complicado", "Difícilísimo"];
+    const nombres = [
+        "",
+        "Facilísimo",
+        "Fácil",
+        "Medio",
+        "Complicado",
+        "Difícilísimo",
+    ];
     return nombres[Math.min(Math.max(d, 1), 5)];
 };
 exports.obtenerTextoDificultad = obtenerTextoDificultad;

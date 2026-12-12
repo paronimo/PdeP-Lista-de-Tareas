@@ -13,10 +13,15 @@ export class TareaService {
   constructor(repository: TareaRepository, maxTasks = 100) {
     this.repository = repository;
     this.maxTasks = maxTasks;
-    this.tasks = repository.load();
+    this.tasks = [];
   }
 
   private readonly repository: TareaRepository;
+
+  //explicacion: Carga las tareas persistidas (en SQLite) hacia la lista en memoria. Es asíncrono porque leer la base de datos lo es.
+  async load(): Promise<void> {
+    this.tasks = await this.repository.load();
+  }
 
   getAll(): Tarea[] {
     return this.tasks;
@@ -26,13 +31,13 @@ export class TareaService {
     return this.tasks.length < this.maxTasks;
   }
 
-  addTask(task: Tarea): void {
+  async addTask(task: Tarea): Promise<void> {
     if (!this.canAddTask()) {
       throw new Error("No se pueden agregar más tareas.");
     }
 
     this.tasks.push(task);
-    this.save();
+    await this.save();
   }
   getTaskCount(): number {
     return this.tasks.length;
@@ -52,18 +57,18 @@ export class TareaService {
   cantidadPorDificultad(dificultad: number): number {
     return this.tasks.filter((task) => task.dificultad === dificultad).length;
   }
-  updateTask(updatedTask: Tarea): boolean {
+  async updateTask(updatedTask: Tarea): Promise<boolean> {
     const index = this.tasks.findIndex((task) => task.id === updatedTask.id);
     if (index === -1) {
       return false;
     }
 
     this.tasks[index] = updatedTask;
-    this.save();
+    await this.save();
     return true;
   }
 
-  deleteTask(id: string): boolean {
+  async deleteTask(id: string): Promise<boolean> {
     const index = this.tasks.findIndex((task) => task.id === id);
     if (index === -1) {
       return false;
@@ -72,7 +77,7 @@ export class TareaService {
 Si encuentra la tarea, la elimina de la lista y llama a la función save() para persistir los cambios en el repositorio.
 Si no encuentra la tarea, devuelve false.*/
     this.tasks.splice(index, 1);
-    this.save();
+    await this.save();
     return true;
   }
 
@@ -87,7 +92,7 @@ Si no encuentra la tarea, devuelve false.*/
     return this.tasks.filter((task) => task.dificultad === dificultad);
   }
 //explicacion de la funcion save: Esta función se encarga de guardar el estado actual de la lista de tareas en el repositorio. Llama al método save del repositorio, pasando la lista de tareas como argumento. Esto asegura que cualquier cambio realizado en la lista de tareas (como agregar, actualizar o eliminar tareas) se persista en el almacenamiento subyacente definido por el repositorio.
-  save(): void {
-    this.repository.save(this.tasks);
+  async save(): Promise<void> {
+    await this.repository.save(this.tasks);
   }
 }

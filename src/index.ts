@@ -1,6 +1,7 @@
 import promptSync from "prompt-sync";
-import { JsonTareaRepository } from "./repositories/TareaRepository";
+import { SqliteTareaRepository } from "./repositories/TareaRepository";
 import { TareaService } from "./services/TareaService";
+import { cerrarDB } from "./db/db";
 import { crearTarea } from "./crear";
 import { buscarfiltro } from "./filtros";
 import { buscarTarea } from "./buscar";
@@ -9,9 +10,11 @@ import { eliminar } from "./eliminarS";
 import { mostrarEstadisticas } from "./estadisticas";
 const prompt = promptSync({ sigint: true });
 
-function main(): void {
-  const repository = new JsonTareaRepository();
+async function main(): Promise<void> {
+  const repository = new SqliteTareaRepository();
   const service = new TareaService(repository);
+  // Carga las tareas guardadas en SQLite antes de mostrar el menú.
+  await service.load();
   let opc: number;
 
   do {
@@ -24,7 +27,7 @@ function main(): void {
         console.log("¡Hasta luego!");
         break;
       case 1:
-        crearTarea(service);
+        await crearTarea(service);
         break;
       case 2:
         buscarfiltro(service);
@@ -33,10 +36,10 @@ function main(): void {
         buscarTarea(service);
         break;
       case 4:
-        editarTarea(service);
+        await editarTarea(service);
         break;
       case 5:
-        eliminar(service);
+        await eliminar(service);
         break;
       case 6:
         mostrarEstadisticas(service);
@@ -45,6 +48,9 @@ function main(): void {
         console.log("Opción inválida.");
     }
   } while (opc !== 0);
+
+  // Cierra el archivo de base de datos al salir.
+  await cerrarDB();
 }
 
 main();

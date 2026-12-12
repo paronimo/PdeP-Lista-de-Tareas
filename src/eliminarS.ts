@@ -4,7 +4,7 @@ import { mostrarResumen } from "./crear";
 
 const prompt = promptSync({ sigint: true });
 
-export function eliminar(service: TareaService): void {
+export async function eliminar(service: TareaService): Promise<void> {
   console.clear();
 
   const tareas = service.getAll();
@@ -33,7 +33,7 @@ export function eliminar(service: TareaService): void {
 
     const confirmacion = prompt("¿Estás seguro? (SI/NO): ").toUpperCase();
     if (confirmacion === "SI") {
-      service.deleteTask(tarea.id);
+      await service.deleteTask(tarea.id);
       console.log("\n¡Tarea eliminada con éxito!");
     } else {
       console.log("\nOperación cancelada.");

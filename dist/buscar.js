@@ -18,7 +18,7 @@ function buscarTarea(service) {
     tareas.forEach((tarea, index) => {
         console.log(`${index + 1}. ${tarea.titulo}`);
     });
-    const seleccion = parseInt(prompt("Seleccione el ID de tarea (0 para volver): "));
+    const seleccion = Number(prompt("Seleccione el ID de tarea (0 para volver): "));
     if (seleccion > 0 && seleccion <= tareas.length) {
         console.clear();
         (0, crear_1.mostrarResumen)(tareas[seleccion - 1]);

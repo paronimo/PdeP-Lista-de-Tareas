@@ -1,32 +1,44 @@
 import fs from "fs";
+import { all, ESQUEMA_PATH, run } from "../db/db";
 
-/* Escribe cualquier valor serializable en un archivo JSON. No conoce el dominio. */
-export const guardarTareasJSON = (ruta: string, datos: unknown): boolean => {
+/* Crea la tabla de tareas (src/db/tareas.db) si todavía no existe, usando el esquema de src/db/esquema.sql. */
+export const inicializarTablaTareas = async (): Promise<void> => {
   try {
-    fs.writeFileSync(ruta, JSON.stringify(datos, null, 2), "utf-8");
+    const esquema = fs.readFileSync(ESQUEMA_PATH, "utf-8");
+    await run(esquema);
+  } catch (error) {
+    console.error("Error al crear la tabla de tareas:", error);
+    throw error;
+  }
+};
+
+/* Selecciona todas las tareas guardadas en la base. No conoce el dominio. */
+export const cargarTareasSQLite = async (): Promise<any[]> => {
+  try {
+    await inicializarTablaTareas();
+    return await all("SELECT id, titulo, descripcion, dificultad, estado, createdAt, dueDate FROM tareas");
+  } catch (error) {
+    console.error("Error al cargar tareas:", error);
+    return [];
+  }
+};
+
+/* Reemplaza TODO el contenido de la tabla por la lista recibida (mismo comportamiento que sobreescribir el JSON). */
+export const guardarTareasSQLite = async (datos: any[]): Promise<boolean> => {
+  try {
+    await inicializarTablaTareas();
+    await run("DELETE FROM tareas");
+
+    for (const item of datos) {
+      await run(
+        `INSERT INTO tareas (id, titulo, descripcion, dificultad, estado, createdAt, dueDate)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [item.id, item.titulo, item.descripcion, item.dificultad, item.estado, item.createdAt, item.dueDate ?? null]
+      );
+    }
     return true;
   } catch (error) {
     console.error("Error al guardar tareas:", error);
     return false;
-  }
-};
-/*export function guardarEnArchivo(): void {
-    try {
-        const data = JSON.stringify(listaTareas, null, 2); // Convierte el array a texto bonito
-        fs.writeFileSync(ARCHIVO_JSON, data, 'utf-8');
-    } catch (error) {
-        console.error("Error al guardar el archivo:", error);
-    }
-}*/
-
-/* Devuelve el JSON parseado, o null si no existe / está vacío / es inválido. */
-export const cargarTareasJSON = (ruta: string): unknown => {
-  try {
-    if (!fs.existsSync(ruta)) return null;
-    const raw = fs.readFileSync(ruta, "utf-8").trim();
-    return raw ? JSON.parse(raw) : null;
-  } catch (error) {
-    console.error("Error al cargar tareas:", error);
-    return null;
   }
 };

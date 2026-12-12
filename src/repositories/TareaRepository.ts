@@ -1,40 +1,34 @@
-import path from "path";
 import { Tarea } from "../models/Tarea";
-import { cargarTareasJSON, guardarTareasJSON } from "../storage/persistencia";
+import { cargarTareasSQLite, guardarTareasSQLite } from "../storage/persistencia";
 
 export interface TareaRepository {
-  load(): Tarea[];
-  save(tasks: Tarea[]): void;
+  load(): Promise<Tarea[]>;
+  save(tasks: Tarea[]): Promise<void>;
 }
 
-export class JsonTareaRepository implements TareaRepository {
-  private readonly filePath: string;
-
-  constructor(filePath?: string) {
-    this.filePath = path.resolve(process.cwd(), filePath ?? "tarea.json");
-  }
-
-  load(): Tarea[] {
+/* Misma interfaz que el repositorio JSON, pero persistiendo en el archivo SQLite (src/db/tareas.db). */
+export class SqliteTareaRepository implements TareaRepository {
+  async load(): Promise<Tarea[]> {
     try {
-      // Lee el JSON (o null si el archivo no existe / está vacío) usando la capa de persistencia.
-      const parsed = cargarTareasJSON(this.filePath);
-      if (!Array.isArray(parsed)) {
+      // Lee las filas de la tabla (o [] si la tabla no existe todavía) usando la capa de persistencia.
+      const rows = await cargarTareasSQLite();
+      if (!Array.isArray(rows)) {
         return [];
       }
 
-      // Cada objeto plano se hidrata como instancia de la clase Tarea.
-      return parsed.map((item: any) => Tarea.fromObject(item));
+      // Cada fila se hidrata como instancia de la clase Tarea.
+      return rows.map((row) => Tarea.fromObject(row));
     } catch (error) {
-      console.error("Error loading tasks from disk:", error);
+      console.error("Error loading tasks from database:", error);
       return [];
     }
   }
 
-  save(tasks: Tarea[]): void {
+  async save(tasks: Tarea[]): Promise<void> {
     try {
-      guardarTareasJSON(this.filePath, tasks.map((task) => task.toJSON()));
+      await guardarTareasSQLite(tasks.map((task) => task.toJSON()));
     } catch (error) {
-      console.error("Error saving tasks to disk:", error);
+      console.error("Error saving tasks to database:", error);
     }
   }
 }

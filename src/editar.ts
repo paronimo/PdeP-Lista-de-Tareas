@@ -11,7 +11,7 @@ import {
 
 const prompt = promptSync({ sigint: true });
 
-export function editarTarea(service: TareaService): void {
+export async function editarTarea(service: TareaService): Promise<void> {
   console.clear();
 
   const tareas = service.getAll();
@@ -37,7 +37,7 @@ export function editarTarea(service: TareaService): void {
     tarea.estado = solicitarEstado();
     tarea.dueDate = solicitarDueDate();
 
-    service.updateTask(tarea);
+    await service.updateTask(tarea);
     console.log("¡Tarea editada con éxito!");
   } else if (seleccion !== -1) {
     console.log("Número inválido.");

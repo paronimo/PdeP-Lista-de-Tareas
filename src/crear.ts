@@ -6,7 +6,7 @@ import { TareaService } from "./services/TareaService";
 const prompt = promptSync({ sigint: true });
 
 // Crea una nueva tarea interactiva usando el servicio proporcionado
-export function crearTarea(service: TareaService): void {
+export async function crearTarea(service: TareaService): Promise<void> {
   if (!service.canAddTask()) {
     console.log("No se pueden agregar más tareas.");
     return;
@@ -36,7 +36,7 @@ export function crearTarea(service: TareaService): void {
 
   const confirm = Number(prompt("¿Confirmar tarea? SI(1) / NO(2): "));
   if (confirm === 1) {
-    service.addTask(tarea);
+    await service.addTask(tarea);
     console.log("\n¡Tarea guardada exitosamente!\n");
   } else {
     console.log("\nTarea cancelada.");

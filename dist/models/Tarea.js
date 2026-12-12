@@ -15,7 +15,12 @@ class Tarea {
     static fromObject(obj) {
         var _a, _b, _c, _d, _e, _f;
         const createdAt = obj.createdAt ? new Date(obj.createdAt) : new Date();
-        const dueDate = obj.dueDate ? new Date(obj.dueDate) : null;
+        // Soporte de archivos viejos: { dia, mes, anio } (mes 1-12) en vez de dueDate ISO
+        const dueDate = obj.dueDate
+            ? new Date(obj.dueDate)
+            : typeof obj.dia === "number" && typeof obj.mes === "number" && typeof obj.anio === "number"
+                ? new Date(obj.anio, obj.mes - 1, obj.dia)
+                : null;
         const estado = obj.estado === "Pendiente" || obj.estado === "En curso" || obj.estado === "Terminada"
             ? obj.estado
             : obj._estado === "Pendiente" || obj._estado === "En curso" || obj._estado === "Terminada"

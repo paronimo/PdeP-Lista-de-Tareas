@@ -1,4 +1,13 @@
 "use strict";
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.TareaService = void 0;
 class TareaService {
@@ -10,44 +19,72 @@ class TareaService {
     constructor(repository, maxTasks = 100) {
         this.repository = repository;
         this.maxTasks = maxTasks;
-        this.tasks = repository.load();
+        this.tasks = [];
+    }
+    //explicacion: Carga las tareas persistidas (en SQLite) hacia la lista en memoria. Es asíncrono porque leer la base de datos lo es.
+    load() {
+        return __awaiter(this, void 0, void 0, function* () {
+            this.tasks = yield this.repository.load();
+        });
     }
     getAll() {
         return this.tasks;
     }
-    getTaskCount() {
-        return this.tasks.length;
-    }
+    //validacion
     canAddTask() {
         return this.tasks.length < this.maxTasks;
     }
     addTask(task) {
-        if (!this.canAddTask()) {
-            throw new Error("No se pueden agregar más tareas.");
-        }
-        this.tasks.push(task);
-        this.save();
+        return __awaiter(this, void 0, void 0, function* () {
+            if (!this.canAddTask()) {
+                throw new Error("No se pueden agregar más tareas.");
+            }
+            this.tasks.push(task);
+            yield this.save();
+        });
+    }
+    getTaskCount() {
+        return this.tasks.length;
+    }
+    totaldetareas() {
+        return this.tasks.length;
+    }
+    totslpendientes() {
+        return this.tasks.filter((task) => task.estado === "Pendiente").length;
+    }
+    totalencurso() {
+        return this.tasks.filter((task) => task.estado === "En curso").length;
+    }
+    totalterminadas() {
+        return this.tasks.filter((task) => task.estado === "Terminada").length;
+    }
+    cantidadPorDificultad(dificultad) {
+        return this.tasks.filter((task) => task.dificultad === dificultad).length;
     }
     updateTask(updatedTask) {
-        const index = this.tasks.findIndex((task) => task.id === updatedTask.id);
-        if (index === -1) {
-            return false;
-        }
-        this.tasks[index] = updatedTask;
-        this.save();
-        return true;
+        return __awaiter(this, void 0, void 0, function* () {
+            const index = this.tasks.findIndex((task) => task.id === updatedTask.id);
+            if (index === -1) {
+                return false;
+            }
+            this.tasks[index] = updatedTask;
+            yield this.save();
+            return true;
+        });
     }
     deleteTask(id) {
-        const index = this.tasks.findIndex((task) => task.id === id);
-        if (index === -1) {
-            return false;
-        }
-        /* explicacion de la funcion deleteTask: Esta función busca una tarea por su ID en la lista de tareas.
-        Si encuentra la tarea, la elimina de la lista y llama a la función save() para persistir los cambios en el repositorio.
-        Si no encuentra la tarea, devuelve false.*/
-        this.tasks.splice(index, 1);
-        this.save();
-        return true;
+        return __awaiter(this, void 0, void 0, function* () {
+            const index = this.tasks.findIndex((task) => task.id === id);
+            if (index === -1) {
+                return false;
+            }
+            /* explicacion de la funcion deleteTask: Esta función busca una tarea por su ID en la lista de tareas.
+            Si encuentra la tarea, la elimina de la lista y llama a la función save() para persistir los cambios en el repositorio.
+            Si no encuentra la tarea, devuelve false.*/
+            this.tasks.splice(index, 1);
+            yield this.save();
+            return true;
+        });
     }
     findById(id) {
         return this.tasks.find((task) => task.id === id);
@@ -60,7 +97,9 @@ class TareaService {
     }
     //explicacion de la funcion save: Esta función se encarga de guardar el estado actual de la lista de tareas en el repositorio. Llama al método save del repositorio, pasando la lista de tareas como argumento. Esto asegura que cualquier cambio realizado en la lista de tareas (como agregar, actualizar o eliminar tareas) se persista en el almacenamiento subyacente definido por el repositorio.
     save() {
-        this.repository.save(this.tasks);
+        return __awaiter(this, void 0, void 0, function* () {
+            yield this.repository.save(this.tasks);
+        });
     }
 }
 exports.TareaService = TareaService;

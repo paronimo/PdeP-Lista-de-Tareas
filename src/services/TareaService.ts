@@ -59,24 +59,76 @@ export class TareaService {
     this.tasks.push(task);
     await this.save();
   }
-  getTaskCount(): number {
+  totalTareas(): number {
     return this.tasks.length;
   }
-  totaldetareas(): number {
+  totalDetareas(): number {
     return this.tasks.length;
   }
-  totslpendientes(): number {
+  totalPendientes(): number {
     return this.tasks.filter((task) => task.estado === "Pendiente").length;
   }
-  totalencurso(): number {
+  totalEnCurso(): number {
     return this.tasks.filter((task) => task.estado === "En curso").length;
   }
-  totalterminadas(): number {
+  totalTerminadas(): number {
     return this.tasks.filter((task) => task.estado === "Terminada").length;
   }
   cantidadPorDificultad(dificultad: number): number {
     return this.tasks.filter((task) => task.dificultad === dificultad).length;
   }
+porcentajosporEstado(): Record<TaskStatus, number> {
+  const total = this.tasks.length;
+  const counts: Record<TaskStatus, number> = {
+    Pendiente: 0,
+    "En curso": 0,
+    Terminada: 0,
+  };
+
+  for (const task of this.tasks) {
+    counts[task.estado] += 1;
+  }
+
+  if (total === 0) {
+    return counts;
+  }
+
+  // Se arma el resultado con las mismas claves de TaskStatus (no con Object.fromEntries:
+  // su tipo de retorno genérico es { [k: string]: number }, que NO garantiza que existan
+  // Pendiente / "En curso" / Terminada, y eso es lo que disparaba el error TS2739).
+  return {
+    Pendiente: (counts.Pendiente / total) * 100,
+    "En curso": (counts["En curso"] / total) * 100,
+    Terminada: (counts.Terminada / total) * 100,
+  };
+}
+
+porcentajeporDificultad(): Record<number, number> {
+  const total = this.tasks.length;
+  const counts: Record<number, number> = {
+    1: 0,
+    2: 0,
+    3: 0,
+    4: 0,
+    5: 0,
+  };
+
+  for (const task of this.tasks) {
+    counts[task.dificultad] = (counts[task.dificultad] ?? 0) + 1;
+  }
+
+  if (total === 0) {
+    return counts;
+  }
+
+  return Object.fromEntries(
+    Object.entries(counts).map(([dificultad, cantidad]) => [
+      Number(dificultad),
+      (cantidad / total) * 100,
+    ])
+  ) as Record<number, number>;
+}
+
   async updateTask(updatedTask: Tarea): Promise<boolean> {
     const index = this.tasks.findIndex((task) => task.id === updatedTask.id);
     if (index === -1) {
@@ -110,6 +162,66 @@ Si no encuentra la tarea, devuelve false.*/
 
   filterByDifficulty(dificultad: number): Tarea[] {
     return this.tasks.filter((task) => task.dificultad === dificultad);
+  }
+
+  /*
+   * ==========================================================================
+   * CONSULTAS / INFERENCIAS (requisito 7)
+   * ==========================================================================
+   * No hay columnas nuevas en la tabla "tareas" (src/db/esquema.sql): todo se
+   * INFIERE a partir de los datos que ya existen (dificultad, estado y dueDate).
+   * Son funciones de lectura: no modifican ni persisten nada.
+   * ==========================================================================
+   */
+
+  /*
+   * Tareas de prioridad ALTA.
+   * Inferencia: una tarea es de prioridad alta si NO esta terminada y su
+   * dificultad es 5 (Dificilisimo en la escala de crear.ts). Una tarea ya
+   * terminada deja de ser prioritaria porque ya no queda trabajo por hacer.
+   */
+  tareasDePrioridadAlta(): Tarea[] {
+    return this.tasks.filter((task) => task.dificultad >= 5 && task.estado !== "Terminada");
+  }
+
+  /*
+   * Tareas VENCIDAS.
+   * Inferencia: tiene dueDate asignada, esa fecha ya paso (comparada contra
+   * "ahora") y la tarea no esta marcada como Terminada. Una tarea terminada
+   * no se considera vencida aunque la fecha haya pasado.
+   */
+  tareasVencidas(hoy: Date = new Date()): Tarea[] {
+    return this.tasks.filter(
+      (task) => task.dueDate !== null && task.dueDate.getTime() < hoy.getTime() && task.estado !== "Terminada",
+    );
+  }
+
+  /*
+   * Tareas RELACIONADAS a una tarea dada.
+   * Inferencia por similitud, porque no existe una columna de "relacion":
+   * son las demas tareas (excluyendo la propia) que comparten dificultad y
+   * ademas tienen un estado parecido (misma situacion de avance) o un mismo
+   * vencimiento (mismo dia). Se ordenan por cantidad de coincidencias, de
+   * mayor a menor, para mostrar primero las mas parecidas.
+   */
+  tareasRelacionadas(id: string): Tarea[] {
+    const objetivo = this.findById(id);
+    if (!objetivo) {
+      return [];
+    }
+
+    const dia = (fecha: Date | null): string => (fecha ? fecha.toDateString() : "");
+
+    return this.tasks
+      .filter((task) => task.id !== objetivo.id && task.dificultad === objetivo.dificultad)
+      .map((task) => {
+        let puntaje = 1; // mismo nivel de dificultad
+        if (task.estado === objetivo.estado) puntaje += 1;
+        if (objetivo.dueDate && dia(task.dueDate) === dia(objetivo.dueDate)) puntaje += 1;
+        return { task, puntaje };
+      })
+      .sort((a, b) => b.puntaje - a.puntaje)
+      .map(({ task }) => task);
   }
 //explicacion de la funcion save: Esta función se encarga de guardar el estado actual de la lista de tareas en el repositorio. Llama al método save del repositorio, pasando la lista de tareas como argumento. Esto asegura que cualquier cambio realizado en la lista de tareas (como agregar, actualizar o eliminar tareas) se persista en el almacenamiento subyacente definido por el repositorio.
   // Nota: con JSON esto reescribía todo el archivo src/tarea.json; ahora el repositorio SQLite

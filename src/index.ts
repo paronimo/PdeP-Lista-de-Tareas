@@ -8,6 +8,7 @@ import { buscarTarea } from "./buscar";
 import { editarTarea } from "./editar";
 import { eliminar } from "./eliminarS";
 import { mostrarEstadisticas } from "./estadisticas";
+import { consultas } from "./consultas";
 const prompt = promptSync({ sigint: true });
 
 /*
@@ -31,7 +32,7 @@ async function main(): Promise<void> {
 
   do {
     console.log("\n--- MENÚ PRINCIPAL ---");
-    console.log("0. Salir\n1. Crear tarea\n2. Filtrar tareas\n3. Buscar tarea\n4. Editar tarea\n5. Eliminar la tarea\n6. Estadisticas");
+    console.log("0. Salir\n1. Crear tarea\n2. Filtrar tareas\n3. Buscar tarea\n4. Editar tarea\n5. Eliminar la tarea\n6. Estadisticas\n7. Consultas/inferencias");
     opc = Number(prompt("Seleccione una opción: "));
 
     switch (opc) {
@@ -55,6 +56,9 @@ async function main(): Promise<void> {
         break;
       case 6:
         mostrarEstadisticas(service);
+        break;
+      case 7:
+        consultas(service);
         break;
       default:
         console.log("Opción inválida.");

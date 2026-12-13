@@ -22,6 +22,7 @@ const buscar_1 = require("./buscar");
 const editar_1 = require("./editar");
 const eliminarS_1 = require("./eliminarS");
 const estadisticas_1 = require("./estadisticas");
+const consultas_1 = require("./consultas");
 const prompt = (0, prompt_sync_1.default)({ sigint: true });
 /*
  * Punto de entrada de la aplicación.
@@ -44,7 +45,7 @@ function main() {
         let opc;
         do {
             console.log("\n--- MENÚ PRINCIPAL ---");
-            console.log("0. Salir\n1. Crear tarea\n2. Filtrar tareas\n3. Buscar tarea\n4. Editar tarea\n5. Eliminar la tarea\n6. Estadisticas");
+            console.log("0. Salir\n1. Crear tarea\n2. Filtrar tareas\n3. Buscar tarea\n4. Editar tarea\n5. Eliminar la tarea\n6. Estadisticas\n7. Consultas/inferencias");
             opc = Number(prompt("Seleccione una opción: "));
             switch (opc) {
                 case 0:
@@ -67,6 +68,9 @@ function main() {
                     break;
                 case 6:
                     (0, estadisticas_1.mostrarEstadisticas)(service);
+                    break;
+                case 7:
+                    (0, consultas_1.consultas)(service);
                     break;
                 default:
                     console.log("Opción inválida.");

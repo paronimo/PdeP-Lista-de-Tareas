@@ -18,7 +18,7 @@ export function buscarTarea(service: TareaService): void {
     console.log(`${index + 1}. ${tarea.titulo}`);
   });
 
-  const seleccion = Number(prompt("Seleccione el ID de tarea (0 para volver): "));
+  const seleccion = Number(prompt("Seleccione el indice por numero (0 para volver): "));
 
   if (seleccion > 0 && seleccion <= tareas.length) {
     console.clear();

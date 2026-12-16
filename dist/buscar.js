@@ -7,9 +7,13 @@ exports.buscarTarea = buscarTarea;
 const prompt_sync_1 = __importDefault(require("prompt-sync"));
 const crear_1 = require("./crear");
 const prompt = (0, prompt_sync_1.default)({ sigint: true });
+/**
+ * Pide una tarea activa por número y muestra su resumen.
+ * @param service Servicio de tareas.
+ */
 function buscarTarea(service) {
     console.clear();
-    const tareas = service.getAll();
+    const tareas = service.getActivas();
     if (tareas.length === 0) {
         console.log("No hay tareas registradas.");
         return;

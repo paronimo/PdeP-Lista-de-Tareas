@@ -68,21 +68,23 @@ const db = new sqlite3.Database(DB_PATH, (error) => {
   }
 });
 
+/* Valores que pueden ir en un parámetro SQL (texto, número o booleano). */
+type ParametroSQL = string | number | boolean;
+
 /* Operaciones asíncronas (promesas) sobre la base, para poder usarlas sin callbacks anidados. */
-export const run = (sql: string, params: unknown[] = []): Promise<void> =>
+export const run = (sql: string, params: ParametroSQL[] = []): Promise<void> =>
   new Promise((resolve, reject) => {
     db.run(sql, params, (error) => (error ? reject(error) : resolve()));
   });
 
-export const all = <T = any>(sql: string, params: unknown[] = []): Promise<T[]> =>
+export const all = <T = Record<string, ParametroSQL>>(sql: string, params: ParametroSQL[] = []): Promise<T[]> =>
   new Promise((resolve, reject) => {
     db.all(sql, params, (error, rows: T[]) => (error ? reject(error) : resolve(rows)));
   });
 
-/* Cierra la conexión con el archivo .db (se usa al salir del programa). */
 export const cerrarDB = (): Promise<void> =>
   new Promise((resolve, reject) => {
-    db.close((error) => (error ? reject(error) : resolve()));
+    db.close((error) => (error ? reject(error.message) : resolve(console.log("Base de datos cerrada correctamente."))));
   });
 
 export default db;

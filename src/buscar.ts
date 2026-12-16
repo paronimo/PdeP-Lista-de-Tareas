@@ -4,10 +4,14 @@ import { mostrarResumen } from "./crear";
 
 const prompt = promptSync({ sigint: true });
 
+/**
+ * Pide una tarea activa por número y muestra su resumen.
+ * @param service Servicio de tareas.
+ */
 export function buscarTarea(service: TareaService): void {
   console.clear();
 
-  const tareas = service.getAll();
+  const tareas = service.getActivas();
   if (tareas.length === 0) {
     console.log("No hay tareas registradas.");
     return;

@@ -10,8 +10,8 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SqliteTareaRepository = void 0;
-const Tarea_1 = require("../models/Tarea");
 const persistencia_1 = require("../storage/persistencia");
+const TareaMapper_1 = require("../domain/TareaMapper");
 /*
  * ============================================================================
  * REPOSITORIO ANTERIOR (JSON) - SE CONSERVA SOLO COMO REFERENCIA
@@ -23,49 +23,60 @@ const persistencia_1 = require("../storage/persistencia");
  *
  *   export class JsonTareaRepository implements TareaRepository {
  *     load(): Tarea[] {
- *       // Leía el JSON y "revivía" cada objeto plano como instancia de Tarea.
  *       return cargarTareas().map((obj) => Tarea.fromObject(obj));
  *     }
  *
  *     save(tasks: Tarea[]): void {
- *       // Serializaba la lista completa y sobreescribía tarea.json.
  *       guardarTareas(tasks.map((task) => task.toJSON()));
  *     }
  *   }
  *
- * Observación importante del diseño: como el repositorio es intercambiable
- * (ambos implementan TareaRepository), la clase Tarea y TareaService NO se
- * tocaron al pasar de JSON a SQLite. Solo cambió qué clase se instancia en
- * src/index.ts. La única diferencia es que SQLite es asíncrono, por eso aquí
- * load() y save() devuelven Promise.
+ * La idea de fondo se mantiene: como el repositorio es intercambiable, ni
+ * Tarea ni TareaService supieron del cambio de JSON a SQLite. Lo único que
+ * cambió es que SQLite es asíncrono (load/save devuelven Promise) y que la
+ * traducción fila <-> Tarea ahora vive en el mapper.
  * ============================================================================
  */
-/* Misma interfaz que el repositorio JSON, pero persistiendo en el archivo SQLite (src/db/tareas.db). */
+/**
+ * Implementación sobre SQLite (src/db/tareas.db).
+ * El mapper (`filaATarea`/`tareaAFila`) se encarga de la traducción; acá solo
+ * se coordina.
+ */
 class SqliteTareaRepository {
+    /**
+     * Lee la tabla y devuelve las tareas como instancias del dominio.
+     * Las filas que lleguen corruptas se descartan para no romper el arranque.
+     */
     load() {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                // Lee las filas de la tabla (o [] si la tabla no existe todavía) usando la capa de persistencia.
-                const rows = yield (0, persistencia_1.cargarTareasSQLite)();
-                if (!Array.isArray(rows)) {
-                    return [];
-                }
-                // Cada fila se hidrata como instancia de la clase Tarea.
-                return rows.map((row) => Tarea_1.Tarea.fromObject(row));
+                const filas = yield (0, persistencia_1.cargarTareasSQLite)();
+                const ahora = new Date();
+                return filas
+                    .map((fila) => {
+                    try {
+                        return (0, TareaMapper_1.filaATarea)(fila, ahora);
+                    }
+                    catch (_a) {
+                        return null;
+                    }
+                })
+                    .filter((tarea) => tarea !== null);
             }
             catch (error) {
-                console.error("Error loading tasks from database:", error);
+                console.error("Error al cargar tareas de la base:", error);
                 return [];
             }
         });
     }
+    /** Guarda la lista completa (incluidas las eliminadas lógicamente). */
     save(tasks) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
-                yield (0, persistencia_1.guardarTareasSQLite)(tasks.map((task) => task.toJSON()));
+                yield (0, persistencia_1.guardarTareasSQLite)(tasks.map(TareaMapper_1.tareaAFila));
             }
             catch (error) {
-                console.error("Error saving tasks to database:", error);
+                console.error("Error al guardar tareas en la base:", error);
             }
         });
     }

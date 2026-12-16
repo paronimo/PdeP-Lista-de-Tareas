@@ -1,20 +1,23 @@
 import promptSync from "prompt-sync";
 import { TareaService } from "./services/TareaService";
 import {
-  mostrarResumen,
   solicitarTitulo,
   solicitarDescripcion,
   solicitarDificultad,
   solicitarEstado,
-  solicitarDueDate,
+  solicitarFechaVencimiento,
 } from "./crear";
 
 const prompt = promptSync({ sigint: true });
 
+/**
+ * Pide una tarea activa y permite editar sus campos en sitio.
+ * @param service Servicio de tareas (persiste el cambio al final).
+ */
 export async function editarTarea(service: TareaService): Promise<void> {
   console.clear();
 
-  const tareas = service.getAll();
+  const tareas = service.getActivas();
   if (tareas.length === 0) {
     console.log("No hay tareas registradas.");
     return;
@@ -35,7 +38,7 @@ export async function editarTarea(service: TareaService): Promise<void> {
     tarea.descripcion = solicitarDescripcion();
     tarea.dificultad = solicitarDificultad();
     tarea.estado = solicitarEstado();
-    tarea.dueDate = solicitarDueDate();
+    tarea.fechaprevista = solicitarFechaVencimiento();
 
     await service.updateTask(tarea);
     console.log("¡Tarea editada con éxito!");

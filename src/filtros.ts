@@ -1,7 +1,10 @@
 import promptSync from "prompt-sync";
 import { TareaService } from "./services/TareaService";
 import { TaskStatus } from "./models/Tarea";
-import { mostrarResumen } from "./crear";
+import { listarTareas } from "./crear";
+import { esDificultadValida, esEstadoValido, ESTADOS_VALIDOS } from "./domain/predicados";
+import { obtenerTextoDificultad } from "./tarea.pure";
+import { normalizarParaComparar } from "./domain/composicion";
 
 const prompt = promptSync({ sigint: true });
 
@@ -40,44 +43,35 @@ function FilEstado(service: TareaService): void {
   }
 
   const tareasFiltradas = service.filterByStatus(estadoNormalizado);
-  if (tareasFiltradas.length === 0) {
-    console.log("No se encontraron tareas con ese estado.");
-    return;
-  }
 
   console.log(`\n--- TAREAS CON ESTADO "${estadoNormalizado}" ---`);
-  tareasFiltradas.forEach((tarea, index) => {
-    console.log(`${index + 1}. ${tarea.titulo}`);
-    mostrarResumen(tarea);
-  });
+  listarTareas(tareasFiltradas, "No se encontraron tareas con ese estado.");
 }
 
 function FilDificultad(service: TareaService): void {
   console.clear();
   const dificultad = Number(prompt("Ingrese la dificultad a filtrar: "));
-  if (Number.isNaN(dificultad) || dificultad < 1 || dificultad > 5) {
+  if (!esDificultadValida(dificultad)) {
     console.log("Dificultad inválida.");
     return;
   }
 
   const tareasFiltradas = service.filterByDifficulty(dificultad);
-  if (tareasFiltradas.length === 0) {
-    console.log("No se encontraron tareas con esa dificultad.");
-    return;
-  }
 
-  const nombres = ["", "Facilísimo", "Fácil", "Medio", "Complicado", "Difícilísimo"];
-  console.log(`\n--- TAREAS CON DIFICULTAD: ${nombres[dificultad]} (${dificultad}) ---`);
-  tareasFiltradas.forEach((tarea, index) => {
-    console.log(`${index + 1}. ${tarea.titulo}`);
-    mostrarResumen(tarea);
-  });
+  // El texto de la dificultad ya no se duplica: sale del mapeador puro.
+  console.log(`\n--- TAREAS CON DIFICULTAD: ${obtenerTextoDificultad(dificultad)} (${dificultad}) ---`);
+  listarTareas(tareasFiltradas, "No se encontraron tareas con esa dificultad.");
 }
 
+/*
+ * Normaliza el estado escrito por el usuario contra la lista ESTADOS_VALIDOS.
+ * Compara sin mayúsculas y acepta la variante sin espacio ("encurso").
+ * Devuelve null si no coincide con ningún estado del dominio.
+ */
 function normalizarEstado(estado: string): TaskStatus | null {
-  const estadoLower = estado.toLowerCase();
-  if (estadoLower === "pendiente") return "Pendiente";
-  if (estadoLower === "en curso" || estadoLower === "encurso") return "En curso";
-  if (estadoLower === "terminada" || estadoLower === "terminado") return "Terminada";
-  return null;
+  const buscado = normalizarParaComparar(estado);
+  const encontrado = ESTADOS_VALIDOS.find((valido) => normalizarParaComparar(valido) === buscado);
+
+  if (encontrado === undefined) return null;
+  return esEstadoValido(encontrado) ? encontrado : null;
 }

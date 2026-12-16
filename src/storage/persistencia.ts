@@ -1,88 +1,86 @@
 import fs from "fs";
 import { all, ESQUEMA_PATH, run } from "../db/db";
+import { FilaTarea, FilaTareaPlana } from "../domain/TareaMapper";
 
 /*
  * ============================================================================
- * PERSISTENCIA ANTERIOR (JSON) - SE CONSERVA SOLO COMO REFERENCIA
+ * PERSISTENCIA EN SQLITE
  * ============================================================================
- * Las dos funciones principales de este módulo se llamaban antes
- * cargarTareas() y guardarTareas() y trabajaban con JSON, no con SQLite:
+ * La tabla `tareas` vive en src/db/tareas.db. Este módulo NO conoce el dominio:
+ * solo mueve filas de texto/números entre la base y el arreglo que recibe.
  *
- *   import fs from "fs";
- *   import path from "path";
- *
- *   // src/tarea.json (el archivo histórico que todavía está en la carpeta).
- *   export const TAREAS_PATH = path.resolve(__dirname, "..", "tarea.json");
- *
- *   // Lee el archivo JSON y devuelve TODA la lista.
- *   export const cargarTareas = (): any[] => {
- *     try {
- *       if (!fs.existsSync(TAREAS_PATH)) return [];
- *       return JSON.parse(fs.readFileSync(TAREAS_PATH, "utf-8"));
- *     } catch (error) {
- *       console.error("Error al cargar tareas:", error);
- *       return [];
- *     }
- *   };
- *
- *   // Sobreescribe el archivo JSON con la lista completa recibida.
- *   export const guardarTareas = (tareas: any[]): boolean => {
- *     try {
- *       fs.writeFileSync(TAREAS_PATH, JSON.stringify(tareas, null, 2), "utf-8");
- *       return true;
- *     } catch (error) {
- *       console.error("Error al guardar tareas:", error);
- *       return false;
- *     }
- *   };
- *
- * Estas funciones se reemplazaron por cargarTareasSQLite() y
- * guardarTareasSQLite(), que hacen lo mismo pero contra la tabla "tareas"
- * del archivo src/db/tareas.db. Ya no se lee ni se escribe ningún .json.
+ * Las fechas se guardan como texto ISO y la "ausencia" se representa con '' en
+ * vez de NULL para que las columnas sean siempre TEXT NOT NULL y no haya que
+ * manejar null/undefined en cada lectura.
  * ============================================================================
  */
 
-/* Crea la tabla de tareas (src/db/tareas.db) si todavía no existe, usando el esquema de src/db/esquema.sql. */
-export const inicializarTablaTareas = async (): Promise<void> => {
-  try {
-    const esquema = fs.readFileSync(ESQUEMA_PATH, "utf-8");
-    await run(esquema);
-  } catch (error) {
-    console.error("Error al crear la tabla de tareas:", error);
-    throw error;
-  }
+/** Reemplaza los INSERT uno atrás del otro sin bloquear. */
+const insertarUna = (fila: FilaTareaPlana): Promise<void> =>
+  run(
+    `INSERT INTO tareas (id, titulo, descripcion, dificultad, estado, created_at, due_date, deleted_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [fila.id, fila.titulo, fila.descripcion, fila.dificultad, fila.estado, fila.created_at, fila.due_date, fila.deleted_at],
+  );
+
+/** Devuelve true si una columna existe en la tabla tareas. */
+const existeColumna = async (columna: string): Promise<boolean> => {
+  const columnas = await all<{ name: string }>("PRAGMA table_info(tareas)");
+  return columnas.some((c) => c.name === columna);
 };
 
-/* Selecciona todas las tareas guardadas en la base. No conoce el dominio. */
-export const cargarTareasSQLite = async (): Promise<any[]> => {
-  try {
-    await inicializarTablaTareas();
-    return await all("SELECT id, titulo, descripcion, dificultad, estado, createdAt, dueDate FROM tareas");
-  } catch (error) {
-    console.error("Error al cargar tareas:", error);
-    return [];
-  }
-};
+/**
+ * Crea la tabla si no existe.
+ *
+ * Si la tabla ya existía con el esquema viejo (otro nombre de columna o sin
+ * deleted_at), la adapta para que la app siga funcionando sin perder datos:
+ *   - created_at  <- createdAt
+ *   - due_date    <- dueDate
+ *   - deleted_at  nueva, vacía (todas las tareas viejas quedan activas)
+ */
+export async function inicializarTablaTareas(): Promise<void> {
+  const esquema = fs.readFileSync(ESQUEMA_PATH, "utf-8");
+  await run(esquema);
 
-/* Reemplaza TODO el contenido de la tabla por la lista recibida (mismo comportamiento que sobreescribir el JSON).
- * Nota: el "mismo comportamiento que sobreescribir el JSON" es solo una aclaración
- * histórica: antes se reescribía `tarea.json` completo (guardarTareas). Ahora se hace
- * un DELETE + INSERT en la tabla "tareas", igual en resultado pero dentro de SQLite. */
-export const guardarTareasSQLite = async (datos: any[]): Promise<boolean> => {
+  if (!(await existeColumna("created_at")) && (await existeColumna("createdAt"))) {
+    await run("ALTER TABLE tareas RENAME COLUMN createdAt TO created_at");
+  }
+  if (!(await existeColumna("due_date")) && (await existeColumna("dueDate"))) {
+    await run("ALTER TABLE tareas RENAME COLUMN dueDate TO due_date");
+  }
+  if (!(await existeColumna("deleted_at"))) {
+    await run("ALTER TABLE tareas ADD COLUMN deleted_at TEXT NOT NULL DEFAULT ''");
+  }
+}
+
+/** Devuelve todas las filas de la tabla (activas y eliminadas). */
+export async function cargarTareasSQLite(): Promise<FilaTarea[]> {
+  await inicializarTablaTareas();
+  return all<FilaTarea>(
+    `SELECT id, titulo, descripcion, dificultad, estado,
+            COALESCE(created_at, '') AS created_at,
+            COALESCE(due_date, '')   AS due_date,
+            COALESCE(deleted_at, '') AS deleted_at
+     FROM tareas`,
+  );
+}
+
+/**
+ * Reemplaza TODO el contenido de la tabla por las filas recibidas.
+ * Escribe las eliminadas también: el soft delete vive como dato, no como
+ * ausencia. Devuelve true si se guardó o false si hubo error.
+ */
+export async function guardarTareasSQLite(filas: FilaTareaPlana[]): Promise<boolean> {
   try {
     await inicializarTablaTareas();
     await run("DELETE FROM tareas");
-
-    for (const item of datos) {
-      await run(
-        `INSERT INTO tareas (id, titulo, descripcion, dificultad, estado, createdAt, dueDate)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [item.id, item.titulo, item.descripcion, item.dificultad, item.estado, item.createdAt, item.dueDate ?? null]
-      );
-    }
+    await filas.reduce<Promise<void>>(
+      (anterior, fila) => anterior.then(() => insertarUna(fila)),
+      Promise.resolve(),
+    );
     return true;
   } catch (error) {
     console.error("Error al guardar tareas:", error);
     return false;
   }
-};
+}

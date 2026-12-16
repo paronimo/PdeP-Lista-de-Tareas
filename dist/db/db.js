@@ -75,9 +75,8 @@ const all = (sql, params = []) => new Promise((resolve, reject) => {
     db.all(sql, params, (error, rows) => (error ? reject(error) : resolve(rows)));
 });
 exports.all = all;
-/* Cierra la conexión con el archivo .db (se usa al salir del programa). */
 const cerrarDB = () => new Promise((resolve, reject) => {
-    db.close((error) => (error ? reject(error) : resolve()));
+    db.close((error) => (error ? reject(error.message) : resolve(console.log("Base de datos cerrada correctamente."))));
 });
 exports.cerrarDB = cerrarDB;
 exports.default = db;

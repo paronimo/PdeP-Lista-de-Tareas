@@ -9,7 +9,7 @@ const prompt = promptSync({ sigint: true });
  *
  * Son solo lecturas sobre las tareas ACTIVAS: no modifican tareas ni tocan
  * SQLite directamente. Toda la inferencia vive en TareaService
- * (tareasDePrioridadAlta, tareasVencidas, tareasRelacionadas) y acá únicamente
+ * (tareasDePrioridadAlta, tareasVencidas) y acá únicamente
  * se muestra el resultado por consola.
  */
 
@@ -22,7 +22,6 @@ const OPCION_VOLVER = 0;
 const CONSULTAS = new Map<number, { descripcion: string; accion: (service: TareaService) => void }>([
   [1, { descripcion: "Tareas de prioridad alta", accion: mostrarPrioridadAlta }],
   [2, { descripcion: "Tareas vencidas", accion: mostrarVencidas }],
-  [3, { descripcion: "Tareas relacionadas a una tarea", accion: mostrarRelacionadas }],
 ]);
 
 /** Arma el texto del menú a partir del catálogo de consultas. */
@@ -76,35 +75,5 @@ export function mostrarVencidas(service: TareaService): void {
   console.log("Criterio: fecha de vencimiento anterior a hoy y estado distinto de Terminada.\n");
 
   listarTareas(tareas, "No hay tareas vencidas.");
-  prompt("ENTER para continuar...");
-}
-
-/** Pide una tarea y lista las que se infieren como relacionadas con ella. */
-export function mostrarRelacionadas(service: TareaService): void {
-  console.clear();
-  const tareas = service.getActivas();
-  if (tareas.length === 0) {
-    console.log("No hay tareas registradas.");
-    return;
-  }
-
-  console.log("\n--- TAREAS RELACIONADAS ---");
-  tareas.forEach((tarea, index) => {
-    console.log(`${index + 1}. [${tarea.id}] ${tarea.titulo}`);
-  });
-
-  const seleccion = Number(prompt("Seleccione el número de tarea (0 para volver): "));
-  if (seleccion <= 0 || seleccion > tareas.length) {
-    return;
-  }
-
-  const elegida = tareas[seleccion - 1];
-  const relacionadas = service.tareasRelacionadas(elegida.id);
-
-  console.clear();
-  console.log(`\n--- RELACIONADAS CON: ${elegida.titulo} ---`);
-  console.log("Criterio: misma dificultad y, además, mismo estado o mismo día de vencimiento.\n");
-
-  listarTareas(relacionadas, "No se encontraron tareas relacionadas.");
   prompt("ENTER para continuar...");
 }

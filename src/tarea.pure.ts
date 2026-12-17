@@ -1,6 +1,5 @@
 import { Tarea, TaskStatus } from "./models/Tarea";
 import { filaATarea, tareaAFila } from "./domain/TareaMapper";
-import { limpiarTexto, pipe, recortarA } from "./domain/composicion";
 
 /*
  * Funciones PURAS sobre tareas (mismo input -> mismo output, sin efectos).
@@ -43,10 +42,3 @@ export const obtenerTextoDificultad = (d: number): string => {
   const nivel = Math.min(Math.max(Math.trunc(d), 1), 5);
   return nombres[nivel];
 };
-
-/** Largo máximo con el que se muestra un título en los listados. */
-export const LARGO_TITULO_LISTADO = 40;
-
-/** Título listo para mostrar: sin espacios sobrantes y recortado si es muy largo. */
-export const tituloParaListar = (titulo: string): string =>
-  pipe(limpiarTexto, recortarA(LARGO_TITULO_LISTADO))(titulo);

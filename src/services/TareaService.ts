@@ -3,9 +3,6 @@ import { TareaRepository } from "../repositories/TareaRepository";
 import {
   DIFICULTAD_MAXIMA,
   DIFICULTAD_MINIMA,
-  comparteDificultad,
-  comparteEstado,
-  comparteVencimiento,
   esDeDificultad,
   esDeEstado,
   esDePrioridadAlta,
@@ -206,32 +203,6 @@ export class TareaService {
   /** Tareas activas vencidas: con fecha de vencimiento anterior a `hoy` y no terminadas. */
   tareasVencidas(hoy: Date = new Date()): Tarea[] {
     return this.getActivas().filter(esVencida(hoy));
-  }
-
-  /**
-   * Tareas activas relacionadas con la indicada: misma dificultad y, además,
-   * mismo estado o mismo día de vencimiento. Se ordenan por cantidad de
-   * coincidencias (de mayor a menor).
-   */
-  tareasRelacionadas(id: string): Tarea[] {
-    const objetivo = this.findById(id);
-    if (!objetivo) {
-      return [];
-    }
-
-    const puntajeDeSimilitud = (tarea: Tarea): number => {
-      const parecidos = [comparteEstado, comparteVencimiento].reduce(
-        (puntaje, coincide) => puntaje + (coincide(objetivo)(tarea) ? 1 : 0),
-        1,
-      );
-      return parecidos;
-    };
-
-    return this.getActivas()
-      .filter(comparteDificultad(objetivo))
-      .map((tarea) => ({ tarea, puntaje: puntajeDeSimilitud(tarea) }))
-      .sort((a, b) => b.puntaje - a.puntaje)
-      .map(({ tarea }) => tarea);
   }
 
   /** Persiste el estado actual de la lista en el repositorio. */

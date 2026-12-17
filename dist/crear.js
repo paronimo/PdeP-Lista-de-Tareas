@@ -99,7 +99,7 @@ function listarTareas(tareas, vacio) {
         return;
     }
     tareas.forEach((tarea, index) => {
-        console.log(`${index + 1}. ${(0, tarea_pure_1.tituloParaListar)(tarea.titulo)}`);
+        console.log(`${index + 1}. ${tarea.titulo}`);
         mostrarResumen(tarea);
     });
 }

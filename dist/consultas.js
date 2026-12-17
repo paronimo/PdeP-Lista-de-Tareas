@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.consultas = consultas;
 exports.mostrarPrioridadAlta = mostrarPrioridadAlta;
 exports.mostrarVencidas = mostrarVencidas;
-exports.mostrarRelacionadas = mostrarRelacionadas;
 const prompt_sync_1 = __importDefault(require("prompt-sync"));
 const crear_1 = require("./crear");
 const prompt = (0, prompt_sync_1.default)({ sigint: true });
@@ -15,7 +14,7 @@ const prompt = (0, prompt_sync_1.default)({ sigint: true });
  *
  * Son solo lecturas sobre las tareas ACTIVAS: no modifican tareas ni tocan
  * SQLite directamente. Toda la inferencia vive en TareaService
- * (tareasDePrioridadAlta, tareasVencidas, tareasRelacionadas) y acá únicamente
+ * (tareasDePrioridadAlta, tareasVencidas) y acá únicamente
  * se muestra el resultado por consola.
  */
 /** Opción para volver al menú principal. */
@@ -26,7 +25,6 @@ const OPCION_VOLVER = 0;
 const CONSULTAS = new Map([
     [1, { descripcion: "Tareas de prioridad alta", accion: mostrarPrioridadAlta }],
     [2, { descripcion: "Tareas vencidas", accion: mostrarVencidas }],
-    [3, { descripcion: "Tareas relacionadas a una tarea", accion: mostrarRelacionadas }],
 ]);
 /** Arma el texto del menú a partir del catálogo de consultas. */
 function textoDelMenu() {
@@ -71,29 +69,5 @@ function mostrarVencidas(service) {
     console.log("\n--- TAREAS VENCIDAS ---");
     console.log("Criterio: fecha de vencimiento anterior a hoy y estado distinto de Terminada.\n");
     (0, crear_1.listarTareas)(tareas, "No hay tareas vencidas.");
-    prompt("ENTER para continuar...");
-}
-/** Pide una tarea y lista las que se infieren como relacionadas con ella. */
-function mostrarRelacionadas(service) {
-    console.clear();
-    const tareas = service.getActivas();
-    if (tareas.length === 0) {
-        console.log("No hay tareas registradas.");
-        return;
-    }
-    console.log("\n--- TAREAS RELACIONADAS ---");
-    tareas.forEach((tarea, index) => {
-        console.log(`${index + 1}. [${tarea.id}] ${tarea.titulo}`);
-    });
-    const seleccion = Number(prompt("Seleccione el número de tarea (0 para volver): "));
-    if (seleccion <= 0 || seleccion > tareas.length) {
-        return;
-    }
-    const elegida = tareas[seleccion - 1];
-    const relacionadas = service.tareasRelacionadas(elegida.id);
-    console.clear();
-    console.log(`\n--- RELACIONADAS CON: ${elegida.titulo} ---`);
-    console.log("Criterio: misma dificultad y, además, mismo estado o mismo día de vencimiento.\n");
-    (0, crear_1.listarTareas)(relacionadas, "No se encontraron tareas relacionadas.");
     prompt("ENTER para continuar...");
 }

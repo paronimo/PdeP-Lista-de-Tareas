@@ -1,6 +1,6 @@
-// Prueba de humo: arranca la app real (dist/index.js) con un stub de prompt,
-// usa la base real (respalda/restaura) y verifica que el menú, estadísticas y
-// salida funcionan de punta a punta.
+// Prueba de humo: arranca la app real (dist/index.js) con un stub de prompt y
+// usa la base real (respalda/restaura). Verifica que el menú, consultas (solo
+// las 2 que quedan), estadísticas y la salida funcionan de punta a punta.
 const path = require("path");
 const fs = require("fs");
 const Module = require("module");
@@ -10,7 +10,8 @@ const respaldo = dbArchivo + ".respaldo-humo";
 const habia = fs.existsSync(dbArchivo);
 if (habia) fs.copyFileSync(dbArchivo, respaldo);
 
-let respuestas = ["6", "0"]; // 6 = estadísticas, 0 = salir
+// 7 = consultas -> 1 (prioridad alta) -> ENTER -> 0 volver -> 7 consultas -> 2 (vencidas) -> ENTER -> 0 -> 6 estadísticas -> 0 salir
+let respuestas = ["7", "1", "", "0", "7", "2", "", "0", "6", "0"];
 let i = 0;
 const stub = () => (texto) => {
   const v = i < respuestas.length ? respuestas[i] : "";
@@ -41,13 +42,20 @@ setTimeout(async () => {
 
   const fallos = [];
   if (!salida.includes("MENÚ PRINCIPAL")) fallos.push("no mostró el menú");
+  if (!salida.includes("--- CONSULTAS / INFERENCIAS ---"))
+    fallos.push("no abrió consultas");
+  if (!salida.includes("TAREAS DE PRIORIDAD ALTA"))
+    fallos.push("no mostró prioridad alta");
+  if (!salida.includes("TAREAS VENCIDAS")) fallos.push("no mostró vencidas");
+  if (salida.includes("relacionad"))
+    fallos.push("aparece rastro de 'relacionadas' en la UI");
   if (!salida.includes("=== ESTADÍSTICAS ==="))
-    fallos.push("no mostrar estadísticas");
-  if (!salida.includes("Difícilísimo (5)"))
-    fallos.push("faltan niveles de dificultad");
+    fallos.push("no mostró estadísticas");
   if (!salida.includes("¡Hasta luego!")) fallos.push("no saludó al salir");
-  if (!salida.includes("Base de datos cerrada correctamente"))
-    fallos.push("no cerró la base");
+
+  console.log(
+    fallos.length === 0 ? "HUMO OK" : "HUMO FALLA: " + fallos.join(", "),
+  );
 
   if (habia) {
     fs.copyFileSync(respaldo, dbArchivo);

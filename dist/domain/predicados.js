@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.no = exports.alguna = exports.ambas = exports.comparteVencimiento = exports.comparteEstado = exports.comparteDificultad = exports.esVencida = exports.esDePrioridadAlta = exports.esMismoDia = exports.esFechaReal = exports.esFechaExistente = exports.estaActiva = exports.esTerminada = exports.esDeDificultad = exports.esDeEstado = exports.esDificultadValida = exports.esEstadoValido = exports.esTextoNoVacio = exports.DIFICULTAD_ALTA = exports.DIFICULTAD_MAXIMA = exports.DIFICULTAD_MINIMA = exports.ESTADOS_VALIDOS = void 0;
+exports.esVencida = exports.esDePrioridadAlta = exports.esFechaReal = exports.esFechaExistente = exports.estaActiva = exports.esTerminada = exports.esDeDificultad = exports.esDeEstado = exports.esDificultadValida = exports.esEstadoValido = exports.esTextoNoVacio = exports.DIFICULTAD_ALTA = exports.DIFICULTAD_MAXIMA = exports.DIFICULTAD_MINIMA = exports.ESTADOS_VALIDOS = void 0;
 /*
  * ============================================================================
  * PREDICADOS DE DOMINIO (Programación Lógica + Funcional)
@@ -75,13 +75,6 @@ exports.esFechaExistente = esFechaExistente;
 /** ¿La fecha que llega desde SQLite (texto ISO) es una fecha real? */
 const esFechaReal = (texto) => texto !== "" && !Number.isNaN(new Date(texto).getTime());
 exports.esFechaReal = esFechaReal;
-/** ¿Estas dos fechas caen en el mismo día calendario? */
-const esMismoDia = (una, otra) => {
-    if (una === null || otra === null)
-        return false;
-    return una.toDateString() === otra.toDateString();
-};
-exports.esMismoDia = esMismoDia;
 /* -------------------------------------------------------------------------- */
 /* Predicados sobre Tarea (consultas / inferencias)                            */
 /* -------------------------------------------------------------------------- */
@@ -101,28 +94,3 @@ const esVencida = (hoy) => (tarea) => (0, exports.estaActiva)(tarea) &&
     tarea.fechaprevista !== null &&
     tarea.fechaprevista.getTime() < hoy.getTime();
 exports.esVencida = esVencida;
-/** ¿Comparten el mismo nivel de dificultad? (excluye comparar una tarea consigo misma) */
-const comparteDificultad = (objetivo) => (otra) => (0, exports.estaActiva)(otra) && otra.id !== objetivo.id && otra.dificultad === objetivo.dificultad;
-exports.comparteDificultad = comparteDificultad;
-/** ¿Tienen el mismo estado? */
-const comparteEstado = (objetivo) => (otra) => otra.estado === objetivo.estado;
-exports.comparteEstado = comparteEstado;
-/** ¿Vencen el mismo día? */
-const comparteVencimiento = (objetivo) => (otra) => (0, exports.esMismoDia)(otra.fechaprevista, objetivo.fechaprevista);
-exports.comparteVencimiento = comparteVencimiento;
-/* -------------------------------------------------------------------------- */
-/* Combinadores (alto orden)                                                   */
-/* -------------------------------------------------------------------------- */
-/**
- * Combina predicados con Y lógico (conjunción) devolviendo un predicado nuevo.
- * Permite componer reglas sin escribir lambdas nuevas, p. ej.:
- *   const esVencidaAlta = ambas(esDePrioridadAlta, esVencida(hoy));
- */
-const ambas = (primera, segunda) => (valor) => primera(valor) && segunda(valor);
-exports.ambas = ambas;
-/** Combina predicados con O lógico (disyunción) devolviendo un predicado nuevo. */
-const alguna = (primera, segunda) => (valor) => primera(valor) || segunda(valor);
-exports.alguna = alguna;
-/** Niega un predicado devolviendo otro predicado. */
-const no = (predicado) => (valor) => !predicado(valor);
-exports.no = no;

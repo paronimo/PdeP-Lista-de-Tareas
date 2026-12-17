@@ -8,7 +8,6 @@ const prompt_sync_1 = __importDefault(require("prompt-sync"));
 const crear_1 = require("./crear");
 const predicados_1 = require("./domain/predicados");
 const tarea_pure_1 = require("./tarea.pure");
-const composicion_1 = require("./domain/composicion");
 const prompt = (0, prompt_sync_1.default)({ sigint: true });
 function buscarfiltro(service) {
     console.clear();
@@ -61,8 +60,8 @@ function FilDificultad(service) {
  * Devuelve null si no coincide con ningún estado del dominio.
  */
 function normalizarEstado(estado) {
-    const buscado = (0, composicion_1.normalizarParaComparar)(estado);
-    const encontrado = predicados_1.ESTADOS_VALIDOS.find((valido) => (0, composicion_1.normalizarParaComparar)(valido) === buscado);
+    const buscado = estado.trim().toLowerCase().replace(/\s+/g, "");
+    const encontrado = predicados_1.ESTADOS_VALIDOS.find((valido) => valido.toLowerCase().replace(/\s+/g, "") === buscado);
     if (encontrado === undefined)
         return null;
     return (0, predicados_1.esEstadoValido)(encontrado) ? encontrado : null;

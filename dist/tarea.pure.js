@@ -1,9 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.tituloParaListar = exports.LARGO_TITULO_LISTADO = exports.obtenerTextoDificultad = exports.mapearEstado = exports.setTitulo = exports.crearTareaVacia = void 0;
+exports.obtenerTextoDificultad = exports.mapearEstado = exports.setTitulo = exports.crearTareaVacia = void 0;
 const Tarea_1 = require("./models/Tarea");
 const TareaMapper_1 = require("./domain/TareaMapper");
-const composicion_1 = require("./domain/composicion");
 /*
  * Funciones PURAS sobre tareas (mismo input -> mismo output, sin efectos).
  * No leen la base, no imprimen y no modifican la tarea que reciben.
@@ -43,8 +42,3 @@ const obtenerTextoDificultad = (d) => {
     return nombres[nivel];
 };
 exports.obtenerTextoDificultad = obtenerTextoDificultad;
-/** Largo máximo con el que se muestra un título en los listados. */
-exports.LARGO_TITULO_LISTADO = 40;
-/** Título listo para mostrar: sin espacios sobrantes y recortado si es muy largo. */
-const tituloParaListar = (titulo) => (0, composicion_1.pipe)(composicion_1.limpiarTexto, (0, composicion_1.recortarA)(exports.LARGO_TITULO_LISTADO))(titulo);
-exports.tituloParaListar = tituloParaListar;

@@ -89,12 +89,6 @@ export const esFechaExistente = (dia: number, mes: number, anio: number): boolea
 /** ¿La fecha que llega desde SQLite (texto ISO) es una fecha real? */
 export const esFechaReal = (texto: string): boolean => texto !== "" && !Number.isNaN(new Date(texto).getTime());
 
-/** ¿Estas dos fechas caen en el mismo día calendario? */
-export const esMismoDia = (una: Date | null, otra: Date | null): boolean => {
-  if (una === null || otra === null) return false;
-  return una.toDateString() === otra.toDateString();
-};
-
 /* -------------------------------------------------------------------------- */
 /* Predicados sobre Tarea (consultas / inferencias)                            */
 /* -------------------------------------------------------------------------- */
@@ -118,47 +112,3 @@ export const esVencida =
     !esTerminada(tarea) &&
     tarea.fechaprevista !== null &&
     tarea.fechaprevista.getTime() < hoy.getTime();
-
-/** ¿Comparten el mismo nivel de dificultad? (excluye comparar una tarea consigo misma) */
-export const comparteDificultad =
-  (objetivo: Tarea) =>
-  (otra: Tarea): boolean =>
-    estaActiva(otra) && otra.id !== objetivo.id && otra.dificultad === objetivo.dificultad;
-
-/** ¿Tienen el mismo estado? */
-export const comparteEstado =
-  (objetivo: Tarea) =>
-  (otra: Tarea): boolean =>
-    otra.estado === objetivo.estado;
-
-/** ¿Vencen el mismo día? */
-export const comparteVencimiento =
-  (objetivo: Tarea) =>
-  (otra: Tarea): boolean =>
-    esMismoDia(otra.fechaprevista, objetivo.fechaprevista);
-
-/* -------------------------------------------------------------------------- */
-/* Combinadores (alto orden)                                                   */
-/* -------------------------------------------------------------------------- */
-
-/**
- * Combina predicados con Y lógico (conjunción) devolviendo un predicado nuevo.
- * Permite componer reglas sin escribir lambdas nuevas, p. ej.:
- *   const esVencidaAlta = ambas(esDePrioridadAlta, esVencida(hoy));
- */
-export const ambas =
-  <T>(primera: (valor: T) => boolean, segunda: (valor: T) => boolean) =>
-  (valor: T): boolean =>
-    primera(valor) && segunda(valor);
-
-/** Combina predicados con O lógico (disyunción) devolviendo un predicado nuevo. */
-export const alguna =
-  <T>(primera: (valor: T) => boolean, segunda: (valor: T) => boolean) =>
-  (valor: T): boolean =>
-    primera(valor) || segunda(valor);
-
-/** Niega un predicado devolviendo otro predicado. */
-export const no =
-  <T>(predicado: (valor: T) => boolean) =>
-  (valor: T): boolean =>
-    !predicado(valor);

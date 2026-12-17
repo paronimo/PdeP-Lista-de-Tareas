@@ -173,26 +173,6 @@ class TareaService {
     tareasVencidas(hoy = new Date()) {
         return this.getActivas().filter((0, predicados_1.esVencida)(hoy));
     }
-    /**
-     * Tareas activas relacionadas con la indicada: misma dificultad y, además,
-     * mismo estado o mismo día de vencimiento. Se ordenan por cantidad de
-     * coincidencias (de mayor a menor).
-     */
-    tareasRelacionadas(id) {
-        const objetivo = this.findById(id);
-        if (!objetivo) {
-            return [];
-        }
-        const puntajeDeSimilitud = (tarea) => {
-            const parecidos = [predicados_1.comparteEstado, predicados_1.comparteVencimiento].reduce((puntaje, coincide) => puntaje + (coincide(objetivo)(tarea) ? 1 : 0), 1);
-            return parecidos;
-        };
-        return this.getActivas()
-            .filter((0, predicados_1.comparteDificultad)(objetivo))
-            .map((tarea) => ({ tarea, puntaje: puntajeDeSimilitud(tarea) }))
-            .sort((a, b) => b.puntaje - a.puntaje)
-            .map(({ tarea }) => tarea);
-    }
     /** Persiste el estado actual de la lista en el repositorio. */
     save() {
         return __awaiter(this, void 0, void 0, function* () {

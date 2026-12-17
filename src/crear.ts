@@ -2,7 +2,7 @@ import promptSync from "prompt-sync";
 import { v4 as uuidv4 } from "uuid";
 import { Tarea, TaskStatus } from "./models/Tarea";
 import { TareaService } from "./services/TareaService";
-import { mapearEstado, obtenerTextoDificultad, tituloParaListar } from "./tarea.pure";
+import { mapearEstado, obtenerTextoDificultad} from "./tarea.pure";
 import {
   esDificultadValida,
   esEstadoValido,
@@ -91,7 +91,7 @@ export function listarTareas(tareas: Tarea[], vacio: string): void {
   }
 
   tareas.forEach((tarea, index) => {
-    console.log(`${index + 1}. ${tituloParaListar(tarea.titulo)}`);
+    console.log(`${index + 1}. ${tarea.titulo}`);
     mostrarResumen(tarea);
   });
 }

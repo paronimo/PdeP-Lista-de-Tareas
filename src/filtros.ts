@@ -4,7 +4,6 @@ import { TaskStatus } from "./models/Tarea";
 import { listarTareas } from "./crear";
 import { esDificultadValida, esEstadoValido, ESTADOS_VALIDOS } from "./domain/predicados";
 import { obtenerTextoDificultad } from "./tarea.pure";
-import { normalizarParaComparar } from "./domain/composicion";
 
 const prompt = promptSync({ sigint: true });
 
@@ -69,8 +68,10 @@ function FilDificultad(service: TareaService): void {
  * Devuelve null si no coincide con ningún estado del dominio.
  */
 function normalizarEstado(estado: string): TaskStatus | null {
-  const buscado = normalizarParaComparar(estado);
-  const encontrado = ESTADOS_VALIDOS.find((valido) => normalizarParaComparar(valido) === buscado);
+  const buscado = estado.trim().toLowerCase().replace(/\s+/g, "");
+  const encontrado = ESTADOS_VALIDOS.find(
+    (valido) => valido.toLowerCase().replace(/\s+/g, "") === buscado,
+  );
 
   if (encontrado === undefined) return null;
   return esEstadoValido(encontrado) ? encontrado : null;

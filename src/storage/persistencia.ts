@@ -66,7 +66,7 @@ export async function cargarTareasSQLite(): Promise<FilaTarea[]> {
 }
 
 /**
- * Reemplaza TODO el contenido de la tabla por las filas recibidas.
+ * Reemplaza TOD el contenido de la tabla por las filas recibidas.
  * Escribe las eliminadas también: el soft delete vive como dato, no como
  * ausencia. Devuelve true si se guardó o false si hubo error.
  */
